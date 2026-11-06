@@ -113,6 +113,14 @@ a page means adding one line there, not editing seven files.
 
 ## Posting a run to the gallery
 
+**On the live site, photos come from the club Google Drive.** Drop them in the
+run's folder there and `tools/sync-drive.js` posts them within two hours — see
+the README one level up. It handles resizing, rotation and location-stripping,
+and a run's `highlights` subfolder leads the post.
+
+What follows is the older local route, still handy for previewing a layout
+offline. Its output never reaches the live site.
+
 1. Make a folder inside `gallery/`, named with the date:
 
    ```
@@ -212,17 +220,11 @@ const RACES = [
 
 ## Putting it online
 
-Both of these are free and neither needs a build step.
+**GitHub Pages**, published by the workflow in `.github/workflows/deploy.yml` on
+every push to `main` and every two hours for new Drive photos. Setup steps are in
+the README one level up.
 
-**Netlify (easiest).** Go to [app.netlify.com/drop](https://app.netlify.com/drop)
-and drag this whole folder onto the page. You get a live URL in about ten seconds.
-To update it later, drag the folder again — or connect it to GitHub for automatic
-updates.
-
-**GitHub Pages.** Push this folder to a repository, then Settings → Pages → deploy
-from `main` / root. Free, and it takes a custom domain if the club has one.
-
-Either way, everything is relative-path, so it works from any subdirectory.
+Everything is relative-path, so it works from any subdirectory.
 
 ---
 

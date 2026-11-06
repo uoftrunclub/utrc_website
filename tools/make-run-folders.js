@@ -83,9 +83,9 @@ POSTING A RUN
 HIGHLIGHTS
 ----------
 Every run folder has a  highlights  subfolder. Move your best two or three
-shots in there and they lead the post, with the first one getting the large
-feature tile. They lead on the homepage too, which shows the two most recent
-runs.
+shots in there and they lead the post, with the first one by name getting
+the large feature tile. They lead on the homepage too, which shows the two
+most recent runs.
 
 MOVE photos in rather than copying them. A photo sitting in both places
 would otherwise show up twice.
@@ -95,10 +95,15 @@ A RUN THAT ISN'T MON / WED / SAT
 --------------------------------
 Make the folder yourself, date first:
 
-    2026-10-31-halloween-night-run
+    2026-10-30-halloween-night-run
 
 That becomes "Halloween Night Run" on the site, tagged as a special run. The
 date drives the sorting; the words after it become the title.
+
+A special run that lands on a Mon / Wed / Sat is tagged as that day. To tag
+it special anyway, add a text file called  info.txt  to its folder containing:
+
+    type = special
 
 
 WORTH KNOWING
@@ -118,7 +123,7 @@ const HIGHLIGHT_NOTE = `HIGHLIGHTS
 ==========
 
 Move the best two or three photos from this run in here. They lead the post
-on the website, and the first one gets the large feature tile.
+on the website, and the first one by name gets the large feature tile.
 
 Move them, don't copy them - a photo in both folders shows up twice.
 

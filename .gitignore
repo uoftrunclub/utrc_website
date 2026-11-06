@@ -8,17 +8,23 @@
 *.key.json
 service-account*.json
 credentials*.json
+# Google's own name for a downloaded key: <project>-<12 hex chars>.json
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
+drive_related/
 
 # Generated
 _deploy/
+02_intro_demo/
 _drive-upload/
 node_modules/
 01_main/gallery/runs.js.tmp
 
 # Run photos. Synced from Google Drive by the Actions workflow and rebuilt in
 # the runner, so they never enter git — that would bloat the repo permanently
-# at three runs a week. Matches the dated folders only; runs.js and README.txt
-# beside them stay tracked.
+# at three runs a week. drive/ is what tools/sync-drive.js writes; the dated
+# folders are new-run.ps1's local previews. runs.js and README.txt beside them
+# stay tracked.
+01_main/gallery/drive/
 01_main/gallery/[0-9][0-9][0-9][0-9]-*/
 
 # Personal notes. Kept on disk, not in the repo.

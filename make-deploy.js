@@ -5,13 +5,15 @@
      node make-deploy.js --private    → adds noindex, for a team-only preview
 
    Rebuilds _deploy/ from 01_main. That folder IS the website root: its
-   index.html is the homepage, so drag _deploy itself onto the host and the
-   domain lands straight on the club site — no picker in front of it.
+   index.html is the homepage, so the domain lands straight on the club
+   site — no picker in front of it.
 
    It leaves behind everything that should not be on a web host: new-run.ps1,
    the READMEs, .gitignore, and the whole 00_early_drafts archive.
 
-   Re-run it after any change to 01_main, then re-deploy.
+   The GitHub Actions workflow runs this after syncing Drive and publishes the
+   result to GitHub Pages, so pushing to main is all a release takes. Run it
+   by hand to check a build locally.
    ========================================================================== */
 
 const fs   = require('fs');
@@ -27,11 +29,18 @@ const PRIVATE = process.argv.includes('--private');
 const DEV_FILE = n =>
   /\.(ps1|md)$/i.test(n) || n === '.gitignore' || n === 'README.txt' || n.startsWith('_');
 
+/* A Google service-account key dropped anywhere in 01_main would otherwise
+   be published with the site. Whatever it is called, it never ships. */
+const IS_KEY = f => f.endsWith('.json') && fs.statSync(f).size < 65536 &&
+                    fs.readFileSync(f, 'utf8').includes('"private_key"');
+const blocked = [];
+
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
     const a = path.join(from, e.name), b = path.join(to, e.name);
     if (e.isDirectory()) copyDir(a, b);
+    else if (IS_KEY(a)) blocked.push(path.relative(ROOT, a));
     else if (!DEV_FILE(e.name)) fs.copyFileSync(a, b);
   }
 }
@@ -89,8 +98,11 @@ let files = 0, bytes = 0;
 })(OUT);
 
 console.log('\n  _deploy rebuilt from 01_main');
+for (const f of blocked) {
+  console.log('  ! LEFT OUT ' + f + ' -- it is a credentials file. Move it out of the project.');
+}
 console.log('  ' + files + ' files, ' + (bytes / 1048576).toFixed(1) + ' MB');
 console.log(PRIVATE
   ? '  PRIVATE build - ' + tagged + ' pages marked noindex, robots.txt disallows all'
   : '  PUBLIC build - indexable. Check the club email and Instagram link are real.');
-console.log('\n  Drag the _deploy folder onto https://app.netlify.com/drop\n');
+console.log('\n  Push to main and GitHub Actions publishes it to GitHub Pages.\n');

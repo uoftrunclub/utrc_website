@@ -1,0 +1,99 @@
+# ---------------------------------------------------------------------------
+# UTRC — sync run photos from Google Drive and publish to GitHub Pages
+#
+# Runs on every push to main, every two hours, and on demand from the
+# Actions tab ("Run workflow"). Scheduled runs only redeploy when Drive has
+# actually changed.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   GDRIVE_SA_KEY     the service account's JSON key, pasted whole
+#   GDRIVE_FOLDER_ID  the ID of the "UTRC Run Photos" folder
+# and Settings > Pages > Source set to "GitHub Actions".
+# ---------------------------------------------------------------------------
+name: Sync photos and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */2 * * *'      # UTC; off the hour, when GitHub's queue is quieter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time. A push landing mid-sync waits rather than racing it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install ffmpeg
+        run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
+
+      # Photos already processed on an earlier run. Without this every sync
+      # would download and resize the whole Drive again.
+      - name: Restore processed photos
+        uses: actions/cache/restore@v4
+        with:
+          path: 01_main/gallery/drive
+          key: drive-media-${{ github.run_id }}
+          restore-keys: drive-media-
+
+      - name: Sync from Google Drive
+        id: sync
+        env:
+          GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: node tools/sync-drive.js
+
+      - name: Save processed photos
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: 01_main/gallery/drive
+          key: drive-media-${{ github.run_id }}
+
+      - name: Decide whether to deploy
+        id: decide
+        run: echo "deploy=${{ github.event_name != 'schedule' || steps.sync.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build site
+        if: steps.decide.outputs.deploy == 'true'
+        run: node make-deploy.js
+
+      - if: steps.decide.outputs.deploy == 'true'
+        uses: actions/configure-pages@v5
+
+      - if: steps.decide.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _deploy
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

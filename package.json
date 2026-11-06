@@ -1,0 +1,17 @@
+{
+  "name": "utrc-website",
+  "private": true,
+  "description": "UTRC website tooling. The site itself has no dependencies; these are for the Drive photo sync.",
+  "scripts": {
+    "sync": "node tools/sync-drive.js",
+    "build": "node make-deploy.js",
+    "serve": "node serve.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "heic-convert": "^2.1.0",
+    "sharp": "^0.34.5"
+  }
+}
