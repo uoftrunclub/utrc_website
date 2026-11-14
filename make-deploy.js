@@ -16,8 +16,9 @@
    by hand to check a build locally.
    ========================================================================== */
 
-const fs   = require('fs');
-const path = require('path');
+const fs     = require('fs');
+const path   = require('path');
+const crypto = require('crypto');
 
 const ROOT    = __dirname;
 const SRC     = path.join(ROOT, '01_main');
@@ -68,6 +69,25 @@ for (const e of fs.readdirSync(OUT)) {
 }
 
 copyDir(SRC, OUT);
+
+/* ---- cache-busting ------------------------------------------------------
+   GitHub Pages lets browsers keep every file for ten minutes, each on its
+   own clock, so a visitor can end up with a new main.js beside an old
+   runs.js. Stamping each local script and stylesheet with a hash of its
+   contents means a page only ever loads the versions it was built with. */
+const hashes = {};
+const stamp = ref => {
+  const f = path.join(OUT, ref);
+  if (!fs.existsSync(f)) return ref;
+  hashes[ref] = hashes[ref] || crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+  return `${ref}?v=${hashes[ref]}`;
+};
+eachHtml(OUT, f => {
+  const h = fs.readFileSync(f, 'utf8')
+    .replace(/(<(?:script|link)\b[^>]*\s(?:src|href)=")([^":?#]+\.(?:js|css))(")/g,
+             (m, a, ref, b) => a + stamp(ref) + b);
+  fs.writeFileSync(f, h);
+});
 
 /* ---- indexing ---------------------------------------------------------- */
 let tagged = 0;

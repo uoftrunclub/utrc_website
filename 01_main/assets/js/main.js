@@ -479,22 +479,31 @@ function tileClass(mi, idx, total) {
   return '';
 }
 
-/* A big event can bring hundreds of photos. Each post shows this many, and a
-   last tile sends people to the run's Drive folder for the rest. */
-const PER_POST = 12;
+/* A big event can bring hundreds of photos. Each post shows this many, then
+   ends on a strip linking to the run's Drive folder, where every photo can
+   be browsed or downloaded as a zip. */
+const PER_POST = 8;
 
-function moreTile(p, extra) {
-  const next = p.media[PER_POST];
-  const bg = next && next.type !== 'video'
-    ? `<img src="${esc(next.src)}" alt="" loading="lazy" decoding="async">` : '';
-  const label = `<span class="tile__more">+${extra}<small>more photo${extra === 1 ? '' : 's'}</small></span>`;
+/* The strip spans the whole row. A single tile would be pulled back into an
+   earlier gap by the grid's dense packing; a full row can only go last. */
+function allPhotosStrip(p, extra) {
+  if (!p.drive && !extra) return '';
+  const total = p.media.length;
+  const behind = p.media.slice(PER_POST).concat(p.media).find(m => m.type !== 'video');
+  const bg = behind ? `<img src="${esc(behind.src)}" alt="" loading="lazy" decoding="async">` : '';
+  const big = extra ? `+${extra}` : 'All';
+  const small = extra ? `more photo${extra === 1 ? '' : 's'}` : `${total} photo${total === 1 ? '' : 's'}`;
+  const inner = `${bg}
+      <span class="gal__all-count">${big}<small>${small}</small></span>
+      ${p.drive ? `<span class="gal__all-go">${extra ? `All ${total} on` : 'Download from'} Google Drive
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>` : ''}`;
   return p.drive
-    ? `<a class="tile tile--more" href="${esc(p.drive)}" target="_blank" rel="noopener"
-          aria-label="${extra} more photos from ${esc(plainDate(p.date))}, on Google Drive (opens in a new tab)">${bg}${label}</a>`
-    : `<div class="tile tile--more">${bg}${label}</div>`;
+    ? `<a class="gal__all" href="${esc(p.drive)}" target="_blank" rel="noopener"
+          aria-label="All ${total} photos from ${esc(plainDate(p.date))}, on Google Drive (opens in a new tab)">${inner}</a>`
+    : `<div class="gal__all">${inner}</div>`;
 }
 
-function renderPost(p, flat, opts = {}) {
+function renderPost(p, flat) {
   const shown = p.media.slice(0, PER_POST);
   const extra = p.media.length - shown.length;
   const n = shown.length;
@@ -510,7 +519,7 @@ function renderPost(p, flat, opts = {}) {
          <span class="tile__play"><svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor" aria-hidden="true"><path d="M0 0v13l11-6.5z"/></svg></span>`
       : `<img src="${esc(mi.src)}" alt="${alt}" loading="lazy" decoding="async"${mi.w ? ` width="${mi.w}" height="${mi.h}"` : ''}>`;
     return `<button class="tile ${cls}" data-i="${i}" aria-label="Open ${alt}">${inner}</button>`;
-  }).join('') + (extra > 0 ? moreTile(p, extra) : '');
+  }).join('') + allPhotosStrip(p, extra);
 
   return `
     <article class="post" data-type="${esc(p.type)}" data-month="${monthKey(p.date)}" id="${esc(p.id)}">
@@ -518,12 +527,6 @@ function renderPost(p, flat, opts = {}) {
         <h3 class="post__date">${dateLabel(p.date)}</h3>
         <span class="post__tag post__tag--${esc(p.type)}">${esc(TAGS[p.type] || p.type)}</span>
         ${p.where ? `<span class="post__where">${esc(p.where)}</span>` : ''}
-        ${opts.driveLinks && p.drive ? `
-        <a class="post__drive" href="${esc(p.drive)}" target="_blank" rel="noopener"
-           aria-label="All photos from ${esc(plainDate(p.date))}, on Google Drive (opens in a new tab)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
-          All photos
-        </a>` : ''}
       </header>
       <div class="gal">${html}</div>
     </article>`;
@@ -548,7 +551,7 @@ function mountGallery(el, opts = {}) {
   }
 
   const flat = [];
-  el.innerHTML = posts.map(p => renderPost(p, flat, opts)).join('');
+  el.innerHTML = posts.map(p => renderPost(p, flat)).join('');
 
   /* filters */
   const chips = $$('[data-filter]');
@@ -947,10 +950,7 @@ function boot() {
   mountSchedule($('#schedule-list'));
   mountCountdown($('#next-run'));
   const gal = $('#gallery');
-  mountGallery(gal, {
-    limit: gal ? +gal.dataset.limit || Infinity : Infinity,
-    driveLinks: !!gal && 'driveLinks' in gal.dataset,
-  });
+  mountGallery(gal, { limit: gal ? +gal.dataset.limit || Infinity : Infinity });
   mountCounters();
   mountCardGlow();
   mountAccordion();
