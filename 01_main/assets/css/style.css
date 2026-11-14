@@ -876,6 +876,18 @@ html[data-theme="dark"] .card__glow{background:radial-gradient(circle,rgba(220,5
 .post__tag--saturday{background:var(--blue);color:#fff}
 .post__tag--special{background:var(--ink);color:var(--paper)}
 .post__where{font-size:.8rem;color:var(--fg-mute);margin-left:auto;font-family:var(--f-mono)}
+/* link to the run's Drive folder, pinned to the right of the header */
+.post__drive{
+  margin-left:auto;align-self:center;
+  display:inline-flex;align-items:center;gap:.5em;
+  font-family:var(--f-mono);font-size:.62rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  padding:.55em .95em;
+  border:1.5px solid var(--line-strong);color:var(--fg-mute);
+  text-decoration:none;
+}
+.post__where + .post__drive{margin-left:0}
+.post__drive:hover,.post__drive:focus-visible{border-color:var(--red);background:var(--red);color:#fff}
 
 .gal{
   display:grid;

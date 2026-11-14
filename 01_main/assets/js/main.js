@@ -479,23 +479,21 @@ function tileClass(mi, idx, total) {
   return '';
 }
 
-/* A big event can bring hundreds of photos. Each post shows this many, then
-   ends on a strip linking to the run's Drive folder, where every photo can
-   be browsed or downloaded as a zip. */
+/* A big event can bring hundreds of photos. Each post shows this many, and
+   one with more ends on a strip linking to the run's Drive folder, where
+   every photo can be browsed or downloaded as a zip. */
 const PER_POST = 8;
 
 /* The strip spans the whole row. A single tile would be pulled back into an
    earlier gap by the grid's dense packing; a full row can only go last. */
 function allPhotosStrip(p, extra) {
-  if (!p.drive && !extra) return '';
+  if (!extra) return '';
   const total = p.media.length;
-  const behind = p.media.slice(PER_POST).concat(p.media).find(m => m.type !== 'video');
+  const behind = p.media.slice(PER_POST).find(m => m.type !== 'video');
   const bg = behind ? `<img src="${esc(behind.src)}" alt="" loading="lazy" decoding="async">` : '';
-  const big = extra ? `+${extra}` : 'All';
-  const small = extra ? `more photo${extra === 1 ? '' : 's'}` : `${total} photo${total === 1 ? '' : 's'}`;
   const inner = `${bg}
-      <span class="gal__all-count">${big}<small>${small}</small></span>
-      ${p.drive ? `<span class="gal__all-go">${extra ? `All ${total} on` : 'Download from'} Google Drive
+      <span class="gal__all-count">+${extra}<small>more photo${extra === 1 ? '' : 's'}</small></span>
+      ${p.drive ? `<span class="gal__all-go">All ${total} on Google Drive
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>` : ''}`;
   return p.drive
     ? `<a class="gal__all" href="${esc(p.drive)}" target="_blank" rel="noopener"
@@ -527,6 +525,12 @@ function renderPost(p, flat) {
         <h3 class="post__date">${dateLabel(p.date)}</h3>
         <span class="post__tag post__tag--${esc(p.type)}">${esc(TAGS[p.type] || p.type)}</span>
         ${p.where ? `<span class="post__where">${esc(p.where)}</span>` : ''}
+        ${p.drive ? `
+        <a class="post__drive" href="${esc(p.drive)}" target="_blank" rel="noopener"
+           aria-label="All photos from ${esc(plainDate(p.date))}, on Google Drive (opens in a new tab)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
+          All photos
+        </a>` : ''}
       </header>
       <div class="gal">${html}</div>
     </article>`;
