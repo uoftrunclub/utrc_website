@@ -27,8 +27,9 @@ node_modules/
 01_main/gallery/drive/
 01_main/gallery/[0-9][0-9][0-9][0-9]-*/
 
-# Personal notes. Kept on disk, not in the repo.
+# Personal notes and paperwork. Kept on disk, not in the repo.
 GIT.md
+*[Rr]eceipt*
 
 # Local archive and source material. Big, unchanging, and not the repo's job —
 # these are backed up to the club Google Drive instead.

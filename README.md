@@ -55,6 +55,12 @@ the `README.txt` at the top of that Drive folder.
 `tools/make-run-folders.js` builds the dated folder tree for a term; drag its
 output from `_drive-upload/` onto Drive.
 
+Photos already in someone else's Drive folder don't need copying: add a
+**shortcut** to it inside a run folder, or at the top level renamed like a run
+folder (`2026-11-20-cheer-run`). The sync follows it, as long as the target is
+shared "Anyone with the link" (or with the service account). One it can't open
+is skipped with a warning in the Actions log.
+
 To preview photos before they go up, lay them out the same way on disk and run:
 
 ```

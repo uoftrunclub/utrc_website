@@ -106,6 +106,22 @@ it special anyway, add a text file called  info.txt  to its folder containing:
     type = special
 
 
+PHOTOS IN SOMEONE ELSE'S FOLDER
+-------------------------------
+No need to copy them over. Open their folder, choose  Organize > Add
+shortcut , and put the shortcut in:
+
+  - a run folder, to add their photos to that run, or
+  - this top-level folder, renamed with a date like a run folder
+    (2026-11-20-cheer-run), to make their folder a run of its own.
+
+Their folder must be shared as "Anyone with the link". If it isn't, the
+sync skips it and logs a warning. Anything they add to it later goes public
+too, and anything they delete comes off the site.
+
+Subfolders inside a run folder are posted as well, one level down.
+
+
 WORTH KNOWING
 -------------
 - An empty folder posts nothing. Folders for runs that did not happen can be

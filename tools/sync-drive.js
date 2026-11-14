@@ -15,8 +15,15 @@
      - re-encodes videos to 1280px H.264 MP4 with metadata removed, plus a
        poster frame (needs ffmpeg; videos are skipped with a warning without it)
      - puts the contents of its `highlights` subfolder first, marked as the
-       feature tile
+       feature tile, then its own photos, then those in any other subfolder
+       (one level down, not further)
      - drops anything that has been deleted from Drive
+
+   Drive shortcuts are followed wherever a folder or photo could be. A
+   shortcut in a run folder adds the photos in the folder it points to; a
+   shortcut at the top level named like a run folder IS that run. The target
+   must be shared with the service account, or "anyone with the link" -- one
+   that is not is skipped with a warning.
 
    Processed files go to 01_main/gallery/drive/, named by Drive file ID, with
    _manifest.json beside them recording what each one was made from. Keep that
@@ -91,10 +98,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* ---- sources ------------------------------------------------------------
    Both expose the same four calls, and both describe an entry as
    { id, name, folder, mime, version }. `version` changes whenever the file's
-   contents do, which is what decides whether it is downloaded again. */
+   contents do, which is what decides whether it is downloaded again. list()
+   takes an entry (or { id } for the root), so a folder reached through a
+   shortcut keeps the resource key it needs. */
 
-const DRIVE_API    = 'https://www.googleapis.com/drive/v3';
-const FOLDER_MIME  = 'application/vnd.google-apps.folder';
+const DRIVE_API     = 'https://www.googleapis.com/drive/v3';
+const FOLDER_MIME   = 'application/vnd.google-apps.folder';
+const SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
+const FILE_FIELDS   = 'id,name,mimeType,md5Checksum,modifiedTime,resourceKey';
 
 function driveSource(key, rootId) {
   let token = null, expires = 0;
@@ -128,16 +139,47 @@ function driveSource(key, rootId) {
   }
 
   /* Retries rate limits and Google's own hiccups; anything else is fatal,
-     because a half-read Drive would otherwise look like deleted photos. */
-  async function get(url) {
+     because a half-read Drive would otherwise look like deleted photos.
+     Older link-shared files also need their resource key sent alongside. */
+  async function get(url, entry = {}) {
     for (let attempt = 1; ; attempt++) {
-      const res = await fetch(url, { headers: { authorization: `Bearer ${await auth()}` } });
+      const headers = { authorization: `Bearer ${await auth()}` };
+      if (entry.resourceKey) headers['x-goog-drive-resource-keys'] = `${entry.id}/${entry.resourceKey}`;
+      const res = await fetch(url, { headers });
       if (res.ok) return res;
       if ((res.status === 429 || res.status >= 500) && attempt < 5) {
         await sleep(attempt * 2000);
         continue;
       }
-      throw new Error(`Drive request failed (${res.status}) ${url.split('?')[0]}\n${await res.text()}`);
+      const err = new Error(`Drive request failed (${res.status}) ${url.split('?')[0]}\n${await res.text()}`);
+      err.status = res.status;
+      throw err;
+    }
+  }
+
+  const entryOf = (f, name = f.name) => ({
+    id: f.id, name, mime: f.mimeType, resourceKey: f.resourceKey,
+    folder: f.mimeType === FOLDER_MIME,
+    version: f.md5Checksum || f.modifiedTime,
+  });
+
+  /* A shortcut becomes the thing it points to, under the shortcut's own name
+     (that is what people see, and rename, in the run folder). Looking the
+     target up also proves the service account can read it. A target that
+     can't be read is left out rather than failing the whole sync -- its
+     photos come down from the site, which is right if sharing was revoked. */
+  async function follow(s) {
+    const d = s.shortcutDetails || {};
+    const q = new URLSearchParams({ fields: FILE_FIELDS, supportsAllDrives: 'true' });
+    try {
+      const res = await get(`${DRIVE_API}/files/${d.targetId}?${q}`,
+                            { id: d.targetId, resourceKey: d.targetResourceKey });
+      return entryOf(await res.json(), s.name);
+    } catch (e) {
+      if (e.status !== 403 && e.status !== 404) throw e;
+      warn(`Skipping shortcut "${s.name}": the service account can't open what it points to. ` +
+           `Share the target with ${key.client_email}, or set it to "Anyone with the link".`);
+      return null;
     }
   }
 
@@ -159,25 +201,22 @@ function driveSource(key, rootId) {
       return f.name;
     },
 
-    async list(folderId) {
+    async list(folder) {
       const out = [];
       let pageToken = '';
       do {
         const q = new URLSearchParams({
-          q: `'${folderId}' in parents and trashed = false`,
-          fields: 'nextPageToken,files(id,name,mimeType,md5Checksum,modifiedTime)',
+          q: `'${folder.id}' in parents and trashed = false`,
+          fields: `nextPageToken,files(${FILE_FIELDS},shortcutDetails)`,
           pageSize: '1000',
           supportsAllDrives: 'true',
           includeItemsFromAllDrives: 'true',
         });
         if (pageToken) q.set('pageToken', pageToken);
-        const j = await (await get(`${DRIVE_API}/files?${q}`)).json();
+        const j = await (await get(`${DRIVE_API}/files?${q}`, folder)).json();
         for (const f of j.files) {
-          out.push({
-            id: f.id, name: f.name, mime: f.mimeType,
-            folder: f.mimeType === FOLDER_MIME,
-            version: f.md5Checksum || f.modifiedTime,
-          });
+          const e = f.mimeType === SHORTCUT_MIME ? await follow(f) : entryOf(f);
+          if (e) out.push(e);
         }
         pageToken = j.nextPageToken;
       } while (pageToken);
@@ -185,12 +224,12 @@ function driveSource(key, rootId) {
     },
 
     async download(file, dest) {
-      const res = await get(`${DRIVE_API}/files/${file.id}?alt=media&supportsAllDrives=true`);
+      const res = await get(`${DRIVE_API}/files/${file.id}?alt=media&supportsAllDrives=true`, file);
       await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(dest));
     },
 
     async readText(file) {
-      const res = await get(`${DRIVE_API}/files/${file.id}?alt=media&supportsAllDrives=true`);
+      const res = await get(`${DRIVE_API}/files/${file.id}?alt=media&supportsAllDrives=true`, file);
       return res.text();
     },
   };
@@ -205,8 +244,8 @@ function localSource(dir) {
       return path.basename(dir);
     },
     async list(folder) {
-      return fs.readdirSync(folder, { withFileTypes: true }).map(e => {
-        const full = path.join(folder, e.name);
+      return fs.readdirSync(folder.id, { withFileTypes: true }).map(e => {
+        const full = path.join(folder.id, e.name);
         const st = fs.statSync(full);
         return { id: full, name: e.name, folder: e.isDirectory(), version: `${st.size}-${st.mtimeMs}` };
       });
@@ -393,7 +432,7 @@ async function main() {
         failure part-way leaves the last good build untouched. */
   const runs = [];
   let empty = 0;
-  for (const dir of (await source.list(source.rootId)).filter(e => e.folder).sort(byName).reverse()) {
+  for (const dir of (await source.list({ id: source.rootId })).filter(e => e.folder).sort(byName).reverse()) {
     const m = dir.name.match(FOLDER_RE);
     if (!m) { warn(`Skipping folder "${dir.name}" (name must start with a date, YYYY-MM-DD).`); continue; }
 
@@ -401,10 +440,13 @@ async function main() {
     const d = parseLocal(iso);
     if (isNaN(d) || d.getMonth() !== +m[2] - 1) { warn(`Skipping "${dir.name}" (not a real date).`); continue; }
 
-    const entries = await source.list(dir.id);
-    const hl = entries.find(e => e.folder && e.name.toLowerCase() === 'highlights');
-    const highlights = hl ? (await source.list(hl.id)).filter(e => !e.folder && kindOf(e)).sort(byName) : [];
-    const rest = entries.filter(e => !e.folder && kindOf(e)).sort(byName);
+    const entries = await source.list(dir);
+    const media = list => list.filter(e => !e.folder && kindOf(e)).sort(byName);
+    const subs = entries.filter(e => e.folder).sort(byName);
+    const hl = subs.find(e => e.name.toLowerCase() === 'highlights');
+    const highlights = hl ? media(await source.list(hl)) : [];
+    const rest = media(entries);
+    for (const sub of subs) if (sub !== hl) rest.push(...media(await source.list(sub)));
 
     if (!highlights.length && !rest.length) { empty++; continue; }
 
@@ -427,7 +469,9 @@ async function main() {
       title: info.title || (slug ? titleCase(slug) : DEFAULT_TITLE[d.getDay()] || `${titleCase(DOW[d.getDay()])} Run`),
       type:  (info.type || RUN_TYPE[d.getDay()] || 'special').toLowerCase(),
       where: info.where || '',
-      items: [...highlights.map(f => ({ f, feature: true })), ...rest.map(f => ({ f, feature: false }))],
+      /* the same photo reached twice (a shortcut beside its original) posts once */
+      items: [...highlights.map(f => ({ f, feature: true })), ...rest.map(f => ({ f, feature: false }))]
+        .filter((it, i, all) => all.findIndex(o => o.f.id === it.f.id) === i),
     });
   }
 
