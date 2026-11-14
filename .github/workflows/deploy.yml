@@ -1,9 +1,11 @@
 # ---------------------------------------------------------------------------
 # UTRC — sync run photos from Google Drive and publish to GitHub Pages
 #
-# Runs on every push to main, every two hours, and on demand from the
-# Actions tab ("Run workflow"). Scheduled runs only redeploy when Drive has
-# actually changed.
+# Runs on every push to main, hourly, and on demand from the Actions tab
+# ("Run workflow"). Scheduled runs only redeploy when Drive has actually
+# changed. GitHub treats the schedule as best-effort and often skips slots
+# when busy, so in practice it is every few hours; asking hourly keeps that
+# gap short.
 #
 # Needs two repository secrets (Settings > Secrets and variables > Actions):
 #   GDRIVE_SA_KEY     the service account's JSON key, pasted whole
@@ -16,7 +18,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 */2 * * *'      # UTC; off the hour, when GitHub's queue is quieter
+    - cron: '17 * * * *'        # UTC; off the hour, when GitHub's queue is quieter
   workflow_dispatch:
 
 permissions:

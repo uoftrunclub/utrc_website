@@ -479,12 +479,29 @@ function tileClass(mi, idx, total) {
   return '';
 }
 
-function renderPost(p, flat) {
-  const n = p.media.length;
-  const base = flat.length;
-  p.media.forEach(mi => flat.push({ ...mi, post: p }));
+/* A big event can bring hundreds of photos. Each post shows this many, and a
+   last tile sends people to the run's Drive folder for the rest. */
+const PER_POST = 12;
 
-  const html = p.media.map((mi, k) => {
+function moreTile(p, extra) {
+  const next = p.media[PER_POST];
+  const bg = next && next.type !== 'video'
+    ? `<img src="${esc(next.src)}" alt="" loading="lazy" decoding="async">` : '';
+  const label = `<span class="tile__more">+${extra}<small>more photo${extra === 1 ? '' : 's'}</small></span>`;
+  return p.drive
+    ? `<a class="tile tile--more" href="${esc(p.drive)}" target="_blank" rel="noopener"
+          aria-label="${extra} more photos from ${esc(plainDate(p.date))}, on Google Drive (opens in a new tab)">${bg}${label}</a>`
+    : `<div class="tile tile--more">${bg}${label}</div>`;
+}
+
+function renderPost(p, flat, opts = {}) {
+  const shown = p.media.slice(0, PER_POST);
+  const extra = p.media.length - shown.length;
+  const n = shown.length;
+  const base = flat.length;
+  shown.forEach(mi => flat.push({ ...mi, post: p }));
+
+  const html = shown.map((mi, k) => {
     const i = base + k;
     const cls = tileClass(mi, k, n);
     const alt = esc(mi.alt || `${p.title} — ${plainDate(p.date)}`);
@@ -493,7 +510,7 @@ function renderPost(p, flat) {
          <span class="tile__play"><svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor" aria-hidden="true"><path d="M0 0v13l11-6.5z"/></svg></span>`
       : `<img src="${esc(mi.src)}" alt="${alt}" loading="lazy" decoding="async"${mi.w ? ` width="${mi.w}" height="${mi.h}"` : ''}>`;
     return `<button class="tile ${cls}" data-i="${i}" aria-label="Open ${alt}">${inner}</button>`;
-  }).join('');
+  }).join('') + (extra > 0 ? moreTile(p, extra) : '');
 
   return `
     <article class="post" data-type="${esc(p.type)}" data-month="${monthKey(p.date)}" id="${esc(p.id)}">
@@ -501,6 +518,12 @@ function renderPost(p, flat) {
         <h3 class="post__date">${dateLabel(p.date)}</h3>
         <span class="post__tag post__tag--${esc(p.type)}">${esc(TAGS[p.type] || p.type)}</span>
         ${p.where ? `<span class="post__where">${esc(p.where)}</span>` : ''}
+        ${opts.driveLinks && p.drive ? `
+        <a class="post__drive" href="${esc(p.drive)}" target="_blank" rel="noopener"
+           aria-label="All photos from ${esc(plainDate(p.date))}, on Google Drive (opens in a new tab)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
+          All photos
+        </a>` : ''}
       </header>
       <div class="gal">${html}</div>
     </article>`;
@@ -525,7 +548,7 @@ function mountGallery(el, opts = {}) {
   }
 
   const flat = [];
-  el.innerHTML = posts.map(p => renderPost(p, flat)).join('');
+  el.innerHTML = posts.map(p => renderPost(p, flat, opts)).join('');
 
   /* filters */
   const chips = $$('[data-filter]');
@@ -552,8 +575,29 @@ function mountGallery(el, opts = {}) {
       `<a class="chip" href="#${esc(id)}">${monthLabel(m)}</a>`).join('');
   }
 
+  dropBrokenTiles(el, flat);
   mountLightbox(el, flat);
   observeReveal(el);
+}
+
+/* A photo deleted from Drive is gone from the server after the next sync,
+   but a browser can hold an older runs.js for a few minutes yet. Rather than
+   show a broken tile, take it out -- and its post, if nothing is left. */
+function dropBrokenTiles(el, flat) {
+  const drop = tile => {
+    const k = +tile.dataset.i;
+    const post = tile.closest('.post');
+    flat.splice(k, 1);
+    tile.remove();
+    $$('.tile[data-i]', el).forEach(t => { if (+t.dataset.i > k) t.dataset.i = +t.dataset.i - 1; });
+    if (post && !$('.tile[data-i]', post)) post.remove();
+  };
+  $$('.tile[data-i]', el).forEach(tile => {
+    const m = $('img,video', tile);
+    if (!m) return;
+    if (m.tagName === 'IMG' && m.complete && !m.naturalWidth) drop(tile);
+    else m.addEventListener('error', () => drop(tile), { once: true });
+  });
 }
 
 /* ==========================================================================
@@ -611,7 +655,7 @@ function mountLightbox(scope, flat) {
   }
 
   scope.addEventListener('click', e => {
-    const t = e.target.closest('.tile');
+    const t = e.target.closest('.tile[data-i]');
     if (t) open(+t.dataset.i, t);
   });
   $('.lb__close', box).onclick = close;
@@ -903,7 +947,10 @@ function boot() {
   mountSchedule($('#schedule-list'));
   mountCountdown($('#next-run'));
   const gal = $('#gallery');
-  mountGallery(gal, { limit: gal ? +gal.dataset.limit || Infinity : Infinity });
+  mountGallery(gal, {
+    limit: gal ? +gal.dataset.limit || Infinity : Infinity,
+    driveLinks: !!gal && 'driveLinks' in gal.dataset,
+  });
   mountCounters();
   mountCardGlow();
   mountAccordion();

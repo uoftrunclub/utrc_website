@@ -187,6 +187,13 @@ function driveSource(key, rootId) {
     rootId,
     label: 'Google Drive',
 
+    /* Where a visitor can browse and bulk-download a run. Only works while
+       the folder is shared "Anyone with the link". */
+    linkFor(folder) {
+      return `https://drive.google.com/drive/folders/${folder.id}` +
+             (folder.resourceKey ? `?resourcekey=${folder.resourceKey}` : '');
+    },
+
     async check() {
       const q = new URLSearchParams({ fields: 'id,name,mimeType', supportsAllDrives: 'true' });
       const res = await fetch(`${DRIVE_API}/files/${rootId}?${q}`,
@@ -239,6 +246,7 @@ function localSource(dir) {
   return {
     rootId: dir,
     label: dir,
+    linkFor() { return ''; },
     async check() {
       if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Error(`No folder at ${dir}`);
       return path.basename(dir);
@@ -261,9 +269,13 @@ function parseLocal(iso) {
   return new Date(y, m - 1, d);
 }
 
+/* Words typed with capitals keep them (UTRC, McGill), and a lone x stays
+   lower-case as in "UTRC x UTOC". Everything else gets an initial capital. */
 function titleCase(slug) {
   return slug.split('-').filter(Boolean)
-    .map(w => /^\d+k$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))
+    .map(w => /^\d+k$/i.test(w) ? w.toUpperCase()
+            : /[A-Z]/.test(w) || w === 'x' ? w
+            : w[0].toUpperCase() + w.slice(1))
     .join(' ');
 }
 
@@ -382,6 +394,7 @@ function writeRunsJs(posts) {
       `      title: ${s(p.title)},`,
       `      type: ${s(p.type)},`,
       `      where: ${s(p.where)},`,
+      ...(p.drive ? [`      drive: ${s(p.drive)},`] : []),
       '      media: [');
     p.media.forEach((m, j) => {
       const extra = (m.poster ? `, poster: ${s(m.poster)}` : '') + (m.feature ? ', feature: true' : '');
@@ -455,13 +468,14 @@ async function main() {
 
     /* A slug that is only a weekday name is the scaffold's placeholder, not a
        title. If it names the wrong weekday, the date wins. */
-    let slug = (m[4] || '').toLowerCase();
-    const named = DOW.indexOf(slug.split('-')[0]);
+    let slug = m[4] || '';
+    const lower = slug.toLowerCase();
+    const named = DOW.indexOf(lower.split('-')[0]);
     if (named >= 0 && named !== d.getDay()) {
       warn(`"${dir.name}" says ${DOW[named]} but ${iso} is a ${DOW[d.getDay()]}. Using the date.`);
-      if (slug === DOW[named]) slug = '';
+      if (lower === DOW[named]) slug = '';
     }
-    if (slug === DOW[d.getDay()]) slug = '';
+    if (lower === DOW[d.getDay()]) slug = '';
 
     runs.push({
       id:    dir.name,
@@ -469,6 +483,7 @@ async function main() {
       title: info.title || (slug ? titleCase(slug) : DEFAULT_TITLE[d.getDay()] || `${titleCase(DOW[d.getDay()])} Run`),
       type:  (info.type || RUN_TYPE[d.getDay()] || 'special').toLowerCase(),
       where: info.where || '',
+      drive: source.linkFor(dir),
       /* the same photo reached twice (a shortcut beside its original) posts once */
       items: [...highlights.map(f => ({ f, feature: true })), ...rest.map(f => ({ f, feature: false }))]
         .filter((it, i, all) => all.findIndex(o => o.f.id === it.f.id) === i),
@@ -546,7 +561,7 @@ async function main() {
       return m;
     }).filter(Boolean);
     if (!media.length) continue;
-    posts.push({ id: r.id, date: r.date, title: r.title, type: r.type, where: r.where, media });
+    posts.push({ id: r.id, date: r.date, title: r.title, type: r.type, where: r.where, drive: r.drive, media });
     step(`${r.date}  ${r.title.padEnd(28)} ${String(media.length).padStart(3)} item(s)`);
   }
 
