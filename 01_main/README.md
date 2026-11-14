@@ -198,8 +198,12 @@ confirmed with you is flagged with a comment. Specifically:
   cancellation answers.
 - **Race months** on `races.html` — real annual races, but confirm each year's date.
 - **Kit prices** on `merch.html` are all "Drop soon" — set them when a drop is live.
-- **Partner logos** are set as text. Drop real logo files into `assets/img/` and
-  swap the `<div class="logo">Name</div>` for an `<img>` if you'd rather.
+- **Partner logos** live in `assets/img/partners/` as black-on-transparent
+  silhouettes; the CSS mutes them on paper and flips them white on dark and on
+  hover. A new partner's logo goes in as a black silhouette PNG at 2x, in an
+  `<img>` like its neighbours. If it doesn't spell its name out legibly at
+  tile size, add the name as a `<span>` after the `<img>` and empty the img's
+  `alt`, as La.On and Bolo Baw do.
 
 ---
 
