@@ -297,7 +297,11 @@ window.UTRCIntro = (function () {
   var framed;
   try { framed = window.self !== window.top; } catch (_) { framed = true; }
 
-  if (CFG.auto && !framed && !seen()) arm();
+  /* gate.js (pre-launch password page) loads first and marks the page
+     locked. The intro waits: unlocking reloads the page, and it plays then. */
+  var gated = root.getAttribute('data-gate') === 'locked';
+
+  if (CFG.auto && !framed && !gated && !seen()) arm();
 
   return api;
 }());
