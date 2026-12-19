@@ -1,11 +1,11 @@
 /* ==========================================================================
-   UTRC — session intro overlay.  STANDALONE.
+   UTRC — session intro overlay. Loaded by index.html.
 
    Builds its own markup, so a page needs no extra <body> content. Drop two
    tags into <head> and it works:
 
-     <link rel="stylesheet" href="assets/css/_intro.css">
-     <script src="assets/js/_intro.js"></script>
+     <link rel="stylesheet" href="assets/css/intro.css">
+     <script src="assets/js/intro.js"></script>
 
    Plain <script>, not defer — it has to run while <head> is parsing so the
    ink shield is painted before the page is. It costs one attribute write at
@@ -13,14 +13,14 @@
 
    Options go on the script tag:
 
-     data-logo="assets/img/_utrc-logo.svg"   where the mark lives
+     data-logo="assets/img/utrc-logo.svg"   where the mark lives
      data-once="session"                    session | always | ever
      data-skip="true"                       show the skip affordance
      data-key="utrc-intro-seen"             storage key
      data-auto="true"                       false = don't self-start, call
                                             UTRCIntro.play() yourself
 
-   All timing lives in _intro.css. This file reads the custom properties back
+   All timing lives in intro.css. This file reads the custom properties back
    rather than keeping a second copy of the numbers.
    ========================================================================== */
 
@@ -38,7 +38,7 @@ window.UTRCIntro = (function () {
   }
 
   var CFG = {
-    logo: opt('logo', 'assets/img/_utrc-logo.svg'),
+    logo: opt('logo', 'assets/img/utrc-logo.svg'),
     once: opt('once', 'session'),          /* session | always | ever */
     skip: opt('skip', 'true') !== 'false',
     key:  opt('key',  'utrc-intro-seen'),
@@ -83,7 +83,7 @@ window.UTRCIntro = (function () {
 
   /* --- Small helpers ------------------------------------------------------ */
 
-  /* Read a CSS time token off :root and return it in ms. Keeps _intro.css
+  /* Read a CSS time token off :root and return it in ms. Keeps intro.css
      the single source of truth for the timeline. */
   function ms (prop, fallback) {
     var raw = getComputedStyle(root).getPropertyValue(prop).trim();
@@ -290,7 +290,14 @@ window.UTRCIntro = (function () {
     config: CFG
   };
 
-  if (CFG.auto && !seen()) arm();
+  /* A page shown inside a frame never plays it on its own. The test page
+     (_intro.html) frames index.html, which loads this script too, and
+     without this check the intro would also play inside the frame, under
+     the one being tested. play() still works when framed. */
+  var framed;
+  try { framed = window.self !== window.top; } catch (_) { framed = true; }
+
+  if (CFG.auto && !framed && !seen()) arm();
 
   return api;
 }());

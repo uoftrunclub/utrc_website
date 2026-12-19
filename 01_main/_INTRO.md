@@ -8,8 +8,9 @@ wipes off to the right and the site is there.
 About **3.1 seconds** end to end. Click, scroll, Escape or the Skip button cut
 it short at any point.
 
-Right now it is **standalone** — nothing in `index.html`, `style.css` or
-`main.js` has been touched, so it cannot collide with other work in progress.
+It is **live on `index.html`** (the home page only). The other pages do not
+load it. `main.js` holds the hero headline back until the intro starts to
+leave, so the headline's rise is seen and not spent behind the overlay.
 
 ---
 
@@ -30,12 +31,12 @@ intro runs so it stays out of the shot.
 Both dials are kept in `localStorage`, because Replay reloads the page and
 anything held only in the DOM would be lost with it — so a setting survives
 Replay, and survives closing the tab and coming back to it. The restore has
-to land *before* `_intro.js` starts, or the intro would play at one size and
+to land *before* `intro.js` starts, or the intro would play at one size and
 snap to another; it does, because the dev script runs while the body is
 parsing and the intro waits for `DOMContentLoaded` and then for the webfont.
 
 The fallbacks for both come from the stylesheet rather than being written out
-again in the page, so changing `--uintro-scale` in `_intro.css` still shows
+again in the page, so changing `--uintro-scale` in `intro.css` still shows
 through on a fresh visit.
 
 > Opening `_intro.html` straight off disk shows the intro fine, but Chrome
@@ -49,13 +50,12 @@ through on a fresh visit.
 | File | What it is |
 |---|---|
 | `_intro.html` | Test page. Scaffolding only — the iframe and the dev bar |
-| `assets/css/_intro.css` | Every colour, size and duration. The whole look |
-| `assets/js/_intro.js` | Builds the overlay, runs the sequence, holds the swoosh |
-| `assets/img/_utrc-logo.svg` | The mark, as vector. See below |
+| `assets/css/intro.css` | Every colour, size and duration. The whole look |
+| `assets/js/intro.js` | Builds the overlay, runs the sequence, holds the swoosh |
+| `assets/img/utrc-logo.svg` | The mark, as vector. See below |
 
-The leading underscore is the repo's "not for the host" mark — `make-deploy.js`
-skips anything starting with `_`, so none of these three reach `_deploy/` until
-you want them to.
+The last three ship with the site. `_intro.html` keeps its underscore, the
+repo's "not for the host" mark, so `make-deploy.js` leaves it out of `_deploy/`.
 
 ---
 
@@ -65,28 +65,27 @@ Two tags in a page's `<head>`. Nothing in the `<body>` — the script builds its
 own markup:
 
 ```html
-<link rel="stylesheet" href="assets/css/_intro.css">
-<script src="assets/js/_intro.js"></script>
+<link rel="stylesheet" href="assets/css/intro.css">
+<script src="assets/js/intro.js"></script>
 ```
 
 Plain `<script>`, **not** `defer`. It has to run while the `<head>` is still
 parsing so it can paint an ink shield before the page does; otherwise a
 returning visitor gets a frame of home page before the overlay arrives.
 
-On `index.html` only, that is a 2-line change. If you ever want it on every
+`index.html` carries exactly these two tags. If you ever want it on every
 page, the same two lines go in each `<head>` — or add them to `buildHeader()`
 in `main.js` and let the existing header machinery carry them.
 
-To actually ship it, drop the underscores from the CSS and JS filenames (and
-the references to them) so `make-deploy.js` stops skipping them. `_intro.html`
-itself never ships — it is only a harness.
+To take it off the site, delete the two tags. Nothing else depends on them:
+the hero headline in `main.js` only waits when the intro is actually running.
 
 Options go on the script tag:
 
 | Attribute | Default | What it does |
 |---|---|---|
 | `data-once` | `session` | `session` · `always` (every load, for testing) · `ever` (one play, forever) |
-| `data-logo` | `assets/img/utrc-logo.png` | Where the mark lives |
+| `data-logo` | `assets/img/utrc-logo.svg` | Where the mark lives |
 | `data-skip` | `true` | `false` hides the Skip button |
 | `data-auto` | `true` | `false` means it waits for `UTRCIntro.play()` |
 
@@ -97,7 +96,7 @@ ever want the hero to start its own animation off the back of it.
 
 ## The knobs
 
-Everything lives in section 1 of `_intro.css`. Nothing is hard-coded anywhere
+Everything lives in section 1 of `intro.css`. Nothing is hard-coded anywhere
 else — the JS reads the timing back out of these rather than keeping its own
 copy, so this block is the only place the numbers exist.
 
@@ -120,7 +119,7 @@ than a splash screen bolted onto it.
 **Size.** One knob:
 
 ```css
---uintro-scale:2;     /* 1 = the original drawing, 2 = double */
+--uintro-scale:1;     /* 1 = the original drawing (live), 2 = double */
 ```
 
 Everything else is proportional to it, so the stack keeps its shape at any
@@ -181,7 +180,7 @@ the sign in `@keyframes uintro-out` if you want all three leaning together.
 
 ## How the swoosh is drawn
 
-It is an inline SVG path in `_intro.js`, not an image file — so it takes its
+It is an inline SVG path in `intro.js`, not an image file — so it takes its
 colour from CSS and there is nothing extra to load.
 
 **It is not drawn by hand.** Two earlier attempts were, and both were wrong in
@@ -237,7 +236,7 @@ only on screen for three seconds — so if it starts painting before the font
 lands, the whole thing is read in fallback Consolas and the real face never
 shows up. That is what made the first cut look smudged rather than typeset.
 
-So `_intro.js` waits on `document.fonts.load()` before it starts. The ink
+So `intro.js` waits on `document.fonts.load()` before it starts. The ink
 shield is already covering the page by then, so the wait costs nothing
 visible. `FONT_WAIT` (700ms) caps it, so a slow or blocked font delays the
 intro by a beat instead of holding the site hostage.
@@ -251,7 +250,7 @@ does.
 
 ## The mark is vector now
 
-`assets/img/_utrc-logo.svg`, built from `reference/00 UTRC Logo Orange.svg`.
+`assets/img/utrc-logo.svg`, built from `reference/00 UTRC Logo Orange.svg`.
 
 The PNG was never low-resolution — 1234px is plenty. The problem was the
 *ratio*: squeezed to 224px on screen, the thin diagonal tread stripes are
@@ -282,9 +281,8 @@ root**. Change that single attribute to recolour the mark.
 > unparseable, and it fails as a *broken image*, not as an error anywhere you
 > would think to look.
 
-The underscore keeps it out of `_deploy` like everything else here. Dropping
-it makes the mark available to the rest of the site, which would be worth
-doing — the same crunch is on every page that draws the logo large.
+It ships with the site now, so any page that draws the logo large can use it
+in place of the PNG — the same crunch is on every one of them.
 
 ---
 

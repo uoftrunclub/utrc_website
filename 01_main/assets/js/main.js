@@ -181,10 +181,11 @@ const ICON = {
   strava: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 2 4 13.2h3.3L9.6 8.6l2.3 4.6h3.3zm4.9 11.2-1.7 3.4-1.7-3.4H8.6L12.8 22l4.2-8.8z"/></svg>'
 };
 
-/* Nike swoosh, the same trace _intro.js draws (see _INTRO.md). It is filled
+/* Nike swoosh, the same trace intro.js draws (see _INTRO.md). It is filled
    with currentColor, so it takes the surrounding ink: black or white, never
    club red or blue. When Nike sends their official artwork, swap the path
-   and viewBox here and the footer and every [data-swoosh] slot follow.   */
+   and viewBox here and the nav, the footer and every [data-swoosh] slot
+   follow. */
 const SWOOSH = '<svg class="swoosh" viewBox="-0.16 -0.15 200.31 70.39" fill="currentColor" role="img" aria-label="Nike" focusable="false"><path d="' +
   'M28.4,0C28.4,0 25.31,5.48 24.17,8.17C23.09,10.74 22.14,13.96 21.59,16.14' +
   'C21.16,17.81 20.95,19.76 20.84,21.25C20.74,22.51 20.79,23.87 20.91,25.06' +
@@ -213,10 +214,13 @@ function buildHeader() {
   host.className = 'nav';
   host.innerHTML = `
     <div class="nav__in">
-      <a class="nav__brand" href="index.html" aria-label="UTRC home">
-        <img src="assets/img/utrc-logo.png" alt="" width="34" height="34">
-        <b>UTRC</b>
-      </a>
+      <div class="nav__lockup">
+        <a class="nav__brand" href="index.html" aria-label="UTRC home">
+          <img src="assets/img/utrc-logo.png" alt="" width="34" height="34">
+          <b>UTRC</b>
+        </a>
+        <span class="nav__partner"><span class="sr-only">Official club partner:</span>${SWOOSH}</span>
+      </div>
       <button class="tog" type="button" aria-pressed="false" aria-label="Switch to dark mode">${ICON_THEME}</button>
       <button class="nav__burger" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
       <nav id="navlinks" class="nav__links" aria-label="Main">
@@ -848,9 +852,22 @@ function mountHeroTitle() {
     l.style.transform = 'translateY(105%)';
     l.style.transition = `transform 1s cubic-bezier(.22,1,.36,1) ${120 + i * 110}ms`;
   });
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  const rise = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     lines.forEach(l => { l.style.transform = 'translateY(0)'; });
   }));
+
+  /* While the session intro (intro.js) covers the page, the lines wait, and
+     rise as it starts to wipe off rather than unseen behind it. If the intro
+     fails it drops the attribute, which also lets them go. */
+  const root = document.documentElement;
+  const covered = () => /^(arming|running)$/.test(root.getAttribute('data-utrc-intro') || '');
+  if (!covered()) return rise();
+  const watch = new MutationObserver(() => {
+    if (covered()) return;
+    watch.disconnect();
+    rise();
+  });
+  watch.observe(root, { attributes: true, attributeFilter: ['data-utrc-intro'] });
 }
 
 /* Subtle parallax on anything with data-para="0.15" */

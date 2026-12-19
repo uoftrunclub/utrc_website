@@ -30,14 +30,6 @@ const IS_KEY = f => f.endsWith('.json') && fs.statSync(f).size < 65536 &&
                     fs.readFileSync(f, 'utf8').includes('"private_key"');
 const blocked = [];
 
-/* The intro's own files. They start with "_", so copyDir skips them and
-   they are brought across by name. */
-const INTRO = [
-  'assets/css/_intro.css',
-  'assets/js/_intro.js',
-  'assets/img/_utrc-logo.svg',
-];
-
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
@@ -73,7 +65,6 @@ for (const e of fs.readdirSync(OUT)) {
 }
 
 copyDir(SRC, OUT);
-for (const f of INTRO) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
 
 /* The site's home page steps aside for the intro. */
 fs.renameSync(path.join(OUT, 'index.html'), path.join(OUT, 'home.html'));

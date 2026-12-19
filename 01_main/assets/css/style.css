@@ -309,7 +309,18 @@ h1,h2,h3,h4{margin:0;font-weight:400;line-height:.86;letter-spacing:-.01em}
   align-items:center;
   gap:clamp(14px,2.4vw,34px);
 }
-.nav__brand{display:flex;align-items:center;gap:.6rem;margin-right:auto;flex:none}
+/* UTRC, a hairline, then the partner's swoosh. The swoosh sits outside the
+   home link and takes the bar's own ink, so it turns paper over the dark hero
+   and ink once the bar is stuck: black or white, as Nike asks. */
+.nav__lockup{display:flex;align-items:center;gap:clamp(12px,1.3vw,18px);margin-right:auto;flex:none}
+.nav__brand{display:flex;align-items:center;gap:.6rem;flex:none}
+.nav__partner{
+  display:flex;align-items:center;
+  height:24px;
+  padding-left:clamp(12px,1.3vw,18px);
+  border-left:1px solid var(--line-strong);
+}
+.nav__partner .swoosh{width:46px}
 .nav__brand img{width:34px;height:34px;object-fit:contain}
 .nav__brand b{
   font-family:var(--f-display);
@@ -1065,21 +1076,43 @@ a.gal__all:hover .gal__all-go,a.gal__all:focus-visible .gal__all-go{background:v
 html[data-theme="dark"] .logo img{filter:invert(1);opacity:.6}
 .logo:hover img{filter:invert(1);opacity:1}
 
-/* The current partner, sat above the wall. Deliberately calm: no hover
-   recolour, and the swoosh stays in ink (black or white per Nike's rules). */
 .swoosh{display:block;width:100%;height:auto}
-.partner-feature{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-  gap:1.2rem 2rem;
-  padding:clamp(22px,2.6vw,34px) clamp(20px,2.4vw,34px);
-  margin-bottom:clamp(18px,2vw,26px);
-  background:var(--bg);box-shadow:0 0 0 1px var(--line);
+
+/* The current partner: a dark band on the home page, straight after the
+   About numbers. It carries the same red and blue glows as the site's other
+   dark sections. Deliberately calm: no hover, and the swoosh stays in paper
+   (black or white per Nike's rules, never club red or blue). The hairlines
+   keep the band's edges visible in dark mode, where the page is dark too. */
+.partner-band{
+  position:relative;
+  padding:clamp(40px,5.4vw,78px) 0;
+  background:
+    radial-gradient(55% 160% at 100% 0%,rgba(220,50,32,.20),transparent 62%),
+    radial-gradient(45% 160% at 0% 100%,rgba(40,78,145,.26),transparent 62%),
+    var(--bg);
+  border-block:1px solid var(--line);
+  overflow:hidden;
 }
-.sec--paper .partner-feature{background:var(--band)}
-.partner-feature .eyebrow{margin:0}
-.partner-feature__mark{
-  width:clamp(84px,9vw,120px);color:var(--fg);
+.partner-band__in{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:1.4rem 3rem;
+}
+.partner-band .eyebrow{margin:0}
+.partner-band__credit{
+  display:flex;align-items:center;gap:clamp(16px,2vw,30px);
+  margin:0;
+}
+.partner-band__by{
+  font-family:var(--f-mono);font-size:.72rem;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--fg-soft);
+}
+.partner-band__mark{
+  width:clamp(150px,17vw,250px);color:var(--fg);
   font-family:var(--f-mono);font-weight:700;text-transform:uppercase;
+}
+@media (max-width:620px){
+  .partner-band__in{flex-direction:column;align-items:flex-start}
 }
 
 /* --- 16. Accordion ------------------------------------------------------- */

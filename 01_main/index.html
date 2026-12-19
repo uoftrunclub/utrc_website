@@ -22,6 +22,11 @@
 try{t=localStorage.getItem('utrc-theme')}catch(e){}
 if(t!=='dark'&&t!=='light')t=PREFERS&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
 d.dataset.theme=t;})(document.documentElement);</script>
+<!-- Session intro: UTRC mark, then "Powered by Nike". Plays once per browser
+     session, home page only. Plain <script>, not defer: it paints a cover
+     before the page does. See _INTRO.md. -->
+<link rel="stylesheet" href="assets/css/intro.css">
+<script src="assets/js/intro.js"></script>
 
 </head>
 <body>
@@ -45,8 +50,7 @@ d.dataset.theme=t;})(document.documentElement);</script>
 
     <div class="hero__meta">
       <p class="lede">
-        A social, drop-in, student-led run club. Three runs a week, every pace welcome,
-        and a sweeper at the back so you finish with the people you started with.
+        Come join us three days a week for a social, drop-in, student-led run club! Every pace is welcome, so feel free to come even if you're just getting started!
       </p>
       <div class="btn-row">
         <a class="btn" href="join.html" data-magnetic>Run with us <span class="arrow">&rarr;</span></a>
@@ -68,7 +72,7 @@ d.dataset.theme=t;})(document.documentElement);</script>
     <span>Saturday Café Run &mdash; 10:00 AM</span>
     <span>All paces welcome</span>
     <span>500+ runners</span>
-  </div>
+  </div> 
 </div>
 </template>
 
@@ -136,6 +140,19 @@ d.dataset.theme=t;})(document.documentElement);</script>
   </div>
 </section>
 
+<!-- ========================================== OFFICIAL PARTNER ========= -->
+<!-- The current partner, straight after the numbers. Nike is left out of the
+     logo wall further down so it reads as a tier above it, not one of many. -->
+<section class="partner-band on-dark" aria-label="Official club partner">
+  <div class="shell partner-band__in" data-reveal>
+    <p class="eyebrow">Official club partner &middot; 2026 / 27</p>
+    <p class="partner-band__credit">
+      <span class="partner-band__by">Powered by</span>
+      <span class="partner-band__mark" data-swoosh>Nike</span>
+    </p>
+  </div>
+</section>
+
 <!-- Parked: moving banner, hidden. Unwrap the <template> to restore. -->
 <template data-parked="marquee">
 <div class="marquee marquee--dark marquee--rev" aria-hidden="true">
@@ -159,8 +176,7 @@ d.dataset.theme=t;})(document.documentElement);</script>
         <h2 class="display h-xl" data-reveal>Meet<br>the team</h2>
       </div>
       <p class="lede" data-reveal style="--d:120ms;max-width:34ch">
-        Seven execs and seventeen run leaders keep the club moving. Reach any of them
-        through the club inbox.
+        Meet and learn a little bit about the seven execs and ten run leaders that keep the club moving.
       </p>
     </div>
 
@@ -209,13 +225,7 @@ d.dataset.theme=t;})(document.documentElement);</script>
       </div>
     </div>
 
-    <div class="partner-feature" data-reveal>
-      <p class="eyebrow">Official club partner &middot; 2026 / 27</p>
-      <span class="partner-feature__mark" data-swoosh>Nike</span>
-    </div>
-
     <div class="logos" data-reveal>
-      <div class="logo"><img src="assets/img/partners/nike.png" alt="Nike" width="85" height="30" loading="lazy"></div>
       <div class="logo"><img src="assets/img/partners/mlse.png" alt="MLSE" width="118" height="21" loading="lazy"></div>
       <div class="logo"><img src="assets/img/partners/shokz.png" alt="Shokz" width="81" height="32" loading="lazy"></div>
       <div class="logo"><img src="assets/img/partners/jaybird.png" alt="Jaybird" width="118" height="21" loading="lazy"></div>

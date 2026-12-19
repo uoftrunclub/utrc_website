@@ -1,14 +1,14 @@
 /* ==========================================================================
-   UTRC — session intro overlay.  STANDALONE.
+   UTRC — session intro overlay. Loaded by index.html.
 
-   Nothing else in the site knows this file exists. It is namespaced under
+   Self-contained: style.css and main.js do not depend on it. Namespaced under
    `uintro` and scoped to a single state attribute on <html>, so it can sit
    beside style.css without touching it.
 
    To put it on a page, two tags in <head> — nothing in the <body>:
 
-     <link rel="stylesheet" href="assets/css/_intro.css">
-     <script src="assets/js/_intro.js"></script>
+     <link rel="stylesheet" href="assets/css/intro.css">
+     <script src="assets/js/intro.js"></script>
 
    The script must be plain (not defer/async) so the ink shield paints before
    the page does. Everything else is in this file.
@@ -36,7 +36,7 @@
      and height. Nothing below needs touching to resize the composition --
      the mark's width carries the scale and the rest is proportional to it,
      so the stack keeps its shape at any value.                            */
-  --uintro-scale:2;
+  --uintro-scale:1;
 
   /* The mark, and with it everything else. The min() is a height guard:
      at 2x on a short laptop window the stack would otherwise run off the
