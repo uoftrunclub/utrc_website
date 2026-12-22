@@ -25,7 +25,7 @@
   'use strict';
 
   var ENABLED = true;
-  var HASH = 'f18548ce0b423f01d224b0c32b3540adc47ffbea038d90a30eba0bf9ab24906e';
+  var HASH = '0def45044702541a70b1465702173c14fb58ce0474b51525f7be96f0e423fc64';
   var KEY = 'utrc-gate';
 
   /* Fallbacks only; the live values come from SITE in main.js. */
