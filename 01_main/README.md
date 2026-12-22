@@ -101,8 +101,6 @@ behaviour, and the footer keeps a plain `mailto:` link.
 | `index.html` | Hero, live countdown, schedule, about, stats, exec team, latest runs, partners, contact |
 | `runs.html` | Full run log — filter by day, jump by month, lightbox |
 | `join.html` | New runner guide — how a run works, pace groups, routes, kit list, FAQ |
-| `races.html` | Races on the calendar + the club results board |
-| `merch.html` | Kit line-up and how drops work |
 | `partners.html` | Sponsor pitch built from the partnership deck |
 | `404.html` | Wrong-turn page |
 
@@ -194,29 +192,12 @@ confirmed with you is flagged with a comment. Specifically:
 - **Pace bands** on `join.html` are a sensible default, not your actual groups.
 - **FAQ answers** on `join.html` — especially the fee, eligibility and
   cancellation answers.
-- **Race months** on `races.html` — real annual races, but confirm each year's date.
-- **Kit prices** on `merch.html` are all "Drop soon" — set them when a drop is live.
 - **Partner logos** live in `assets/img/partners/` as black-on-transparent
   silhouettes; the CSS mutes them on paper and flips them white on dark and on
   hover. A new partner's logo goes in as a black silhouette PNG at 2x, in an
   `<img>` like its neighbours. If it doesn't spell its name out legibly at
   tile size, add the name as a `<span>` after the `<img>` and empty the img's
   `alt`, as La.On and Bolo Baw do.
-
----
-
-## Adding a race result
-
-Open `races.html`, scroll to the `RACES` list at the bottom, add a line:
-
-```js
-const RACES = [
-  { name:'Jane Doe', race:'TCS Toronto Waterfront Marathon 2026',
-    dist:'Half marathon', time:'1:38:22', pb:true },
-];
-```
-
-`pb: true` adds a red **PB** flag; `first: true` adds **1ST EVER**. Newest first.
 
 ---
 

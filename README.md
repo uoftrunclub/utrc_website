@@ -114,17 +114,13 @@ and in `VERIFY` comments in the HTML:
 
 - **Exec roster** — the 2026/27 roster is in the `SITE.team` block at the top
   of `01_main/assets/js/main.js`, transcribed from the club's own Instagram
-  post. Seventeen run leaders are claimed in the copy; ten are pictured.
+  post. The 17 run leaders in the
+  copy count the ten leaders and the seven execs.
 - **FAQ answers** — drafted from the deck and Instagram. Confirm the fee,
   eligibility and cancellation lines.
 - **Gallery photos** — the four sample runs in `01_main/gallery/` are local
   only, pulled from the partnership deck. The live site never sees them: it
   builds the run log from Drive alone, so it is empty until real photos go up.
-
-`races.html` and `merch.html` are finished pages that are currently hidden from
-the nav. They still deploy, so they are reachable by direct URL. To bring them
-back, un-comment the two entries in the `nav` array in
-`01_main/assets/js/main.js`.
 
 ## The archive
 

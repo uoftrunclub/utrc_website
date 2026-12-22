@@ -19,9 +19,6 @@ const SITE = {
     { href: 'index.html',    label: 'Home'  },
     { href: 'runs.html',     label: 'Runs'  },
     { href: 'join.html',     label: 'Join'  },
-    /* Parked — put these two back to restore Races and Kit in the nav.
-    { href: 'races.html',    label: 'Races' },
-    { href: 'merch.html',    label: 'Kit'   }, */
     { href: 'partners.html', label: 'Partner' }
   ],
 
@@ -290,7 +287,6 @@ function buildFooter() {
             <li><a href="join.html">New runner guide</a></li>
             <li><a href="join.html#faq">FAQ</a></li>
             ${SITE.whatsapp ? `<li><a href="${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp updates</a></li>` : ''}
-            <!-- Parked: Race board / Kit &amp; merch -->
           </ul>
         </div>
         <div>
