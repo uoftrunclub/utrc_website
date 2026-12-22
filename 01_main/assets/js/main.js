@@ -294,6 +294,7 @@ function buildFooter() {
             <li><a href="index.html#schedule">Run schedule</a></li>
             <li><a href="index.html#team">Meet the team</a></li>
             <li><a href="runs.html">Run log</a></li>
+            <li><a href="upload.html">Upload</a></li>
           </ul>
         </div>
         <div>
@@ -316,7 +317,7 @@ function buildFooter() {
         </div>
       </div>
       <div class="foot__base">
-        <span>&copy; ${new Date().getFullYear()} University of Toronto Run Club</span>
+        <span>&copy; ${new Date().getFullYear()} University of Toronto Run Club &middot; <a href="privacy.html">Privacy</a></span>
         <span>No one left behind</span>
         <span class="right">Toronto, ON &middot; ${SITE.year}</span>
       </div>
