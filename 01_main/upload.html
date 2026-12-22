@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upload run photos — UTRC</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/upload.css">
+<!-- No gate.js here: this page has its own password, checked by the upload
+     Worker (see upload-worker/README.md). -->
+<script>(function(d){d.classList.add('js');var t=null;
+try{t=localStorage.getItem('utrc-theme')}catch(e){}
+d.dataset.theme=t==='dark'?'dark':'light';})(document.documentElement);</script>
+</head>
+<body>
+
+<header id="nav"></header>
+
+<section class="phead on-dark up-head">
+  <div class="phead__bg"></div>
+  <div class="phead__in">
+    <p class="eyebrow">For the exec team</p>
+    <h1 class="display h-lg">Upload run photos</h1>
+  </div>
+</section>
+
+<main class="sec up">
+  <div class="shell up__in">
+
+    <form id="upLogin" class="up-login" hidden>
+      <label for="upPw">Upload password</label>
+      <div class="up-row">
+        <input id="upPw" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit">Enter</button>
+      </div>
+      <p class="up-msg" id="upLoginMsg" role="alert"></p>
+    </form>
+
+    <div id="upApp" hidden>
+
+      <section class="up-step" aria-labelledby="s1">
+        <h2 id="s1"><span>1</span> Choose the run</h2>
+        <label for="upRun">Run</label>
+        <select id="upRun"></select>
+        <p class="up-note"><a id="upRunLink" class="tlink" target="_blank" rel="noopener">Open this run in Drive</a></p>
+        <details id="upNew">
+          <summary>The run isn&rsquo;t listed</summary>
+          <form id="upNewForm">
+            <div class="up-row">
+              <div><label for="upDate">Date</label><input id="upDate" type="date" required></div>
+              <div class="grow"><label for="upName">Name (optional)</label><input id="upName" type="text" maxlength="60" placeholder="Halloween Night Run"></div>
+              <button class="btn btn--ghost" type="submit">Add run</button>
+            </div>
+            <p class="up-note">Leave the name empty for a regular Monday, Wednesday or Saturday run.</p>
+          </form>
+        </details>
+        <p class="up-msg" id="upRunMsg" role="alert"></p>
+      </section>
+
+      <section class="up-step" aria-labelledby="s2">
+        <h2 id="s2"><span>2</span> Add photos and videos</h2>
+        <label class="up-drop" id="upDrop">
+          <input id="upFiles" class="sr-only" type="file" multiple accept="image/*,video/*,.heic,.heif">
+          <b>Choose photos</b>
+          <span>or drop them here. Videos are cut to 60 seconds on the site.</span>
+        </label>
+        <div id="upProgress" hidden>
+          <progress id="upBar" max="1" value="0"></progress>
+          <p id="upStatus" role="status"></p>
+          <ul id="upFailed"></ul>
+          <button class="btn btn--ghost" id="upRetry" type="button" hidden>Try failed files again</button>
+        </div>
+
+        <details class="up-big">
+          <summary>Already have a big folder on Drive? Link it instead</summary>
+          <p>You don&rsquo;t need to upload those photos again. Link the folder and the website will use it where it is.</p>
+          <ol>
+            <li>Open your folder in Drive and choose <b>Share</b>. Under <b>General access</b>, pick <b>Anyone with the link</b>.</li>
+            <li>Choose <b>Copy link</b>, then paste it here.</li>
+          </ol>
+          <form id="upLinkForm">
+            <label for="upLink">Drive folder link</label>
+            <div class="up-row">
+              <input id="upLink" class="grow" type="url" placeholder="https://drive.google.com/drive/folders/..." required>
+              <button class="btn btn--ghost" type="submit">Link folder</button>
+            </div>
+            <p class="up-msg" id="upLinkMsg" role="status"></p>
+          </form>
+          <p class="up-note">Every photo in the linked folder goes on the website, including any added later. Keep your folder: deleting it takes the photos off the site. If the photos are sorted into folders inside it, link each of those.</p>
+          <details>
+            <summary>Or add the shortcut in Drive yourself</summary>
+            <ol>
+              <li>Share your folder with <b>Anyone with the link</b>, as above.</li>
+              <li>Right-click the folder and choose <b>Organize</b>, then <b>Add shortcut</b>.</li>
+              <li>Pick <b>UTRC Run Photos</b>, then <b id="upRunName"></b>, and choose <b>Add</b>.</li>
+            </ol>
+            <p class="up-note">Your own Google account needs edit access to the run folder for this. <a id="upRunLink2" class="tlink" target="_blank" rel="noopener">Open the run folder</a> to check.</p>
+          </details>
+        </details>
+      </section>
+
+      <section class="up-step" aria-labelledby="s3">
+        <h2 id="s3"><span>3</span> Pick the highlights</h2>
+        <p>Tap your best shots in order. Number 1 gets the big spot on the runs page.</p>
+        <p class="up-msg" id="upMediaMsg" role="status"></p>
+        <div id="upGrid" class="up-grid"></div>
+        <button class="btn btn--ghost" id="upMore" type="button" hidden>Show more</button>
+        <div class="up-save" id="upSave" hidden>
+          <button class="btn" id="upSaveBtn" type="button">Save highlights</button>
+          <button class="btn btn--ghost" id="upUndo" type="button">Undo changes</button>
+        </div>
+        <p class="up-msg" id="upSaveMsg" role="status"></p>
+      </section>
+
+      <p class="up-note">New photos usually reach the website within a few hours. To remove one, delete it in Drive. <button id="upOut" class="tlink" type="button">Sign out</button></p>
+    </div>
+
+  </div>
+</main>
+
+<footer id="foot"></footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/upload.js"></script>
+</body>
+</html>

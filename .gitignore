@@ -8,6 +8,9 @@
 *.key.json
 service-account*.json
 credentials*.json
+client_secret*.json
+.dev.vars
+.wrangler/
 # Google's own name for a downloaded key: <project>-<12 hex chars>.json
 *-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
 drive_related/

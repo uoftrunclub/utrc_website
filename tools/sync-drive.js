@@ -170,11 +170,13 @@ function driveSource(key, rootId) {
      photos come down from the site, which is right if sharing was revoked. */
   async function follow(s) {
     const d = s.shortcutDetails || {};
-    const q = new URLSearchParams({ fields: FILE_FIELDS, supportsAllDrives: 'true' });
+    const q = new URLSearchParams({ fields: FILE_FIELDS + ',trashed', supportsAllDrives: 'true' });
     try {
       const res = await get(`${DRIVE_API}/files/${d.targetId}?${q}`,
                             { id: d.targetId, resourceKey: d.targetResourceKey });
-      return entryOf(await res.json(), s.name);
+      const f = await res.json();
+      if (f.trashed) return null;   /* deleted, but still in the trash */
+      return entryOf(f, s.name);
     } catch (e) {
       if (e.status !== 403 && e.status !== 404) throw e;
       warn(`Skipping shortcut "${s.name}": the service account can't open what it points to. ` +
