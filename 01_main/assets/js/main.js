@@ -177,6 +177,8 @@ const ICON = {
   ig: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
   mail: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>',
   wa: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>',
+  eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>',
   check: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>',
   strava: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 2 4 13.2h3.3L9.6 8.6l2.3 4.6h3.3zm4.9 11.2-1.7 3.4-1.7-3.4H8.6L12.8 22l4.2-8.8z"/></svg>'
 };
@@ -1019,6 +1021,28 @@ async function copyText(text) {
 /* The email buttons copy the address rather than firing up a mail client.
    The mailto: href stays on the element, so middle-click, right-click and
    a no-JS visitor all still get the normal behaviour. */
+/* The eye button in a password box: press to show what was typed, press again
+   to hide it. Used by upload.js and by the pre-launch page in gate.js. */
+function mountPasswordEye(input) {
+  const wrap = document.createElement('span');
+  wrap.className = 'pw';
+  input.replaceWith(wrap);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pw__eye';
+  btn.setAttribute('aria-label', 'Show password');
+  wrap.append(input, btn);
+
+  const show = on => {
+    input.type = on ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', on);
+    btn.innerHTML = on ? ICON.eyeOff : ICON.eye;
+  };
+  show(false);
+  btn.addEventListener('click', () => show(input.type === 'password'));
+  if (input.form) input.form.addEventListener('submit', () => show(false));
+}
+
 function mountCopyEmail() {
   $$('a.btn[data-mail]').forEach(btn => {
     const original = btn.innerHTML;

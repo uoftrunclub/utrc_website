@@ -87,7 +87,7 @@
         '<form class="gate__admin" autocomplete="on">' +
           '<label for="gate-pw">Admin password</label>' +
           '<div class="gate__row">' +
-            '<input id="gate-pw" type="password" autocomplete="current-password" required>' +
+            '<input id="gate-pw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" required>' +
             '<button class="btn btn--ghost" type="submit">Enter</button>' +
           '</div>' +
           '<p class="gate__err" role="alert"></p>' +
@@ -98,6 +98,7 @@
     var form = el.querySelector('form');
     var input = el.querySelector('input');
     var err = el.querySelector('.gate__err');
+    if (typeof mountPasswordEye === 'function') mountPasswordEye(input);   /* from main.js */
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();

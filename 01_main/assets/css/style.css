@@ -652,6 +652,13 @@ html[data-theme="dark"] .next--live .next__label{color:#3ED67F}
   background:var(--line);
   border:1px solid var(--line);
 }
+/* Password box with a show/hide eye (mountPasswordEye in main.js). */
+.pw{position:relative;display:flex;flex:1 1 240px;min-width:0}
+.pw>input[id]{flex:1 1 auto;width:100%;padding-right:52px}
+.pw>input::-ms-reveal{display:none}      /* Edge draws its own eye */
+.pw__eye{position:absolute;inset:0 0 0 auto;width:48px;display:grid;place-items:center;color:var(--fg-mute)}
+.pw__eye:hover,.pw__eye[aria-pressed="true"]{color:var(--fg)}
+.pw__eye:focus-visible{outline:2px solid var(--red);outline-offset:-4px}
 /* A long figure (1,000,000+) needs its own row once three stats no longer fit. */
 @media (max-width:620px){ .stat--wide{grid-column:1/-1;order:1} }
 @media (min-width:500px) and (max-width:620px){ .stats:has(.stat--wide){grid-template-columns:1fr 1fr} }

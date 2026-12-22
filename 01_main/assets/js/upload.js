@@ -58,9 +58,10 @@
     say('upLoginMsg', message, 'bad');
   }
 
+  mountPasswordEye(el('upPw'));      /* from main.js */
   el('upLogin').addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = e.target.querySelector('button');
+    const btn = e.target.querySelector('[type="submit"]');
     btn.disabled = true;
     say('upLoginMsg', 'Checking…');
     try {
