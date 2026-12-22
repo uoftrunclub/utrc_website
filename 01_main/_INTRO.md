@@ -183,36 +183,21 @@ the sign in `@keyframes uintro-out` if you want all three leaning together.
 It is an inline SVG path in `intro.js`, not an image file — so it takes its
 colour from CSS and there is nothing extra to load.
 
-**It is not drawn by hand.** Two earlier attempts were, and both were wrong in
-ways that are hard to see until you put them next to the real mark. The path
-in the file now is the official swoosh, traced off the reference bitmap:
+**It is Nike's own outline**, copied out of the vector artwork they sent:
+`reference/Run Swoosh/Run Swoosh/Pure Black/Nike_RUN_SWOOSH_PureBlack.eps`.
+That file is their Run lockup, a swoosh with the word RUN standing on it. We
+use the swoosh alone.
 
-1. threshold the 5000px reference to a mask
-2. walk the boundary (Moore neighbour) → a pixel-accurate contour
-3. scale into a viewBox, then Douglas–Peucker at **0.22 units** — about 0.1%
-   of the width, tight enough to stay faithful and coarse enough to iron out
-   the single-pixel staircase
-4. find the anchors that turn more than 48° — there are exactly two, the tip
-   and the point of the tail — and keep those corners sharp
-5. fit Catmull-Rom cubics between the rest
+R and U are separate shapes, so they are simply left out. The N is fused to the
+swoosh's top edge. The edge either side of it lies on one straight line, so
+dropping the N's points and letting that line run through restores the edge
+without redrawing anything. Every remaining coordinate is the EPS's own.
 
-35 anchors, ratio 2.854:1, about 1.2KB of path data.
+The `viewBox` is the swoosh's bounds in those same coordinates plus a hair of
+padding, because `<svg>` clips to its viewBox.
 
-Step 5 has one trap worth knowing about. Catmull-Rom takes its tangent from
-the neighbours either side, so where a long run meets a short one the tangent
-dwarfs the short segment and the control point doubles back past its own
-anchor — which puts a small loop in the outline. It showed up as a stray
-sliver near the tail. Clamping each handle to a third of the span it actually
-governs fixes it.
-
-The `viewBox` covers the **curve**, not the anchors (`-0.16 -0.15 200.31
-70.39`). Fitted curves bulge slightly past the points they run through and
-`<svg>` clips to its viewBox, so the bounds are measured off the fitted
-cubics, which is why the origin is slightly negative.
-
-**To check a re-trace:** fill the path over the reference at ~55% opacity. If
-any reference shows through, or any fill spills past it, the trace is off.
-The current one covers it exactly.
+The same path is in `main.js` (nav, footer and partner sections). Change both
+together.
 
 The draw is a **fill wipe**, not a traced outline: an angled edge travels left
 to right and uncovers a shape that is always solid. The swoosh and the credit
@@ -364,6 +349,6 @@ the sequencing logic is identical in both cases.
 
 The swoosh and the words "Powered by Nike" are Nike trademarks. This is fine
 as an internal mock-up, but putting it on the public site needs Nike's
-sign-off, and they will almost certainly want their own asset and their own
-clear-space rules rather than the path drawn here. Worth settling before the
-design gets any more finished.
+sign-off. They have sent artwork, but it is the Run lockup (swoosh plus RUN), and
+we show the swoosh without the word. Worth confirming they are happy with that,
+and asking for their clear-space rules.

@@ -30,16 +30,16 @@ const SITE = {
   schedule: [
     { dow: 1, hour: 19, min: 0, mins: 75, day: 'Monday',
       label: 'Monday 5K',  dist: '5K',
-      where: 'Front Campus · King’s College Circle',
-      note:  'Run your own pace. Sweeper at the back — nobody runs alone.' },
+      where: 'UC Steps · Front Campus',
+      note:  'Different 5K routes every 2 weeks.' },
     { dow: 3, hour: 19, min: 0, mins: 75, day: 'Wednesday',
       label: 'Wednesday 5K', dist: '5K',
-      where: 'Front Campus · King’s College Circle',
-      note:  'Same route, faster crowd. Stick around for the group photo.' },
+      where: 'UC Steps · Front Campus',
+      note:  'Different 5K routes every 2 weeks.' },
     { dow: 6, hour: 10, min: 0, mins: 120, day: 'Saturday',
       label: 'Saturday Café Run', dist: '5K & 8K',
-      where: 'UC Steps · University College',
-      note:  'Choose your distance, then coffee at a partner café.' }
+      where: 'UC Steps · Front Campus',
+      note:  'Choose between 5K and 8K distances. Stay to socialize at a partner café after the run.' }
   ],
 
   /* ---- 2026/27 roster --------------------------------------------------
@@ -181,30 +181,14 @@ const ICON = {
   strava: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 2 4 13.2h3.3L9.6 8.6l2.3 4.6h3.3zm4.9 11.2-1.7 3.4-1.7-3.4H8.6L12.8 22l4.2-8.8z"/></svg>'
 };
 
-/* Nike swoosh, the same trace intro.js draws (see _INTRO.md). It is filled
-   with currentColor, so it takes the surrounding ink: black or white, never
-   club red or blue. When Nike sends their official artwork, swap the path
-   and viewBox here and the nav, the footer and every [data-swoosh] slot
-   follow. */
-const SWOOSH = '<svg class="swoosh" viewBox="-0.16 -0.15 200.31 70.39" fill="currentColor" role="img" aria-label="Nike" focusable="false"><path d="' +
-  'M28.4,0C28.4,0 25.31,5.48 24.17,8.17C23.09,10.74 22.14,13.96 21.59,16.14' +
-  'C21.16,17.81 20.95,19.76 20.84,21.25C20.74,22.51 20.79,23.87 20.91,25.06' +
-  'C21.01,26.19 21.27,27.43 21.52,28.4C21.74,29.24 22.03,30.06 22.4,30.85' +
-  'C22.81,31.71 23.3,32.77 23.97,33.57C24.9,34.7 26.95,36.7 27.99,37.59' +
-  'C28.63,38.14 29.4,38.53 30.17,38.88C31.02,39.28 32.08,39.76 33.09,39.97' +
-  'C34.7,40.31 37.52,40.84 39.77,40.93C42.08,41.02 44.6,40.83 46.99,40.52' +
-  'C49.57,40.18 52.56,39.6 55.29,38.88C80.8,32.23 200,0.61 200,0.61' +
-  'C200,0.61 75.52,53.17 49.1,64.22C46.61,65.25 43.9,66.12 41.47,66.87' +
-  'C39.18,67.58 36.78,68.22 34.53,68.71C32.34,69.18 30.02,69.57 27.92,69.8' +
-  'C25.93,70.01 23.92,70.15 21.93,70.07C19.93,69.99 17.63,69.67 15.93,69.32' +
-  'C14.51,69.03 13.07,68.53 11.78,67.96C10.51,67.41 9.29,66.73 8.17,65.92' +
-  'C7.04,65.1 5.93,64.12 4.97,63.06C4.01,61.98 3.06,60.64 2.38,59.45' +
-  'C1.75,58.34 1.24,57.14 0.89,55.91C0.5,54.56 0.19,52.88 0.07,51.34' +
-  'C-0.06,49.8 -0.02,48.21 0.14,46.65C0.3,45.01 0.61,43.22 1.02,41.54' +
-  'C1.45,39.78 2.08,37.84 2.72,36.09C3.36,34.37 4.09,32.69 4.9,31.05' +
-  'C5.78,29.28 6.87,27.28 7.97,25.47C9.08,23.63 10.31,21.79 11.58,20.02' +
-  'C12.98,18.06 14.7,15.72 16.41,13.69C19.2,10.36 26.33,2.35 28.33,0.07' +
-  'C28.35,0.04 28.4,0 28.4,0Z"/></svg>';
+/* Nike swoosh: the outline from the artwork Nike sent, the same path intro.js
+   draws (see _INTRO.md). It is filled with currentColor, so it takes the
+   surrounding ink: black or white, never club red or blue. The nav, the
+   footer and every [data-swoosh] slot use this one. */
+const SWOOSH = '<svg class="swoosh" viewBox="-0.3 69.6 393.32 140.45" fill="currentColor" role="img" aria-label="Nike" focusable="false"><path d="' +
+  'M392.72,71.2754L108.663,147.353C84.9571,153.778 65.7585,152.864 54.9201,144.838' +
+  'C26.9107,123.983 48.3628,82.5029 55.8213,69.9034C42.2561,85.2469 28.4881,100.385 17.8748,117.1' +
+  'C1.40304,143.008 -5.83035,171.637 5.45902,189.976C25.7843,222.973 74.3214,207.629 105.26,194.321Z"/></svg>';
 
 function buildHeader() {
   const host = $('#nav');

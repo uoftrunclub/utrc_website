@@ -189,8 +189,6 @@ To clear them: delete the four folders inside `gallery/`, then run `new-run.ps1`
 Search the HTML for `VERIFY` — every block drafted from the deck rather than
 confirmed with you is flagged with a comment. Specifically:
 
-- **Meeting points.** `SITE.schedule` says *Front Campus, King's College Circle*
-  for Mon/Wed and *UC Steps* for Saturday, taken from your Instagram. Confirm.
 - **Exec roster** on `index.html` is transcribed from the 2025/26 deck. Update
   the names for this year.
 - **Pace bands** on `join.html` are a sensible default, not your actual groups.
