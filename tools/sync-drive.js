@@ -79,7 +79,7 @@ const WORKERS           = 3;
 const SIZE_WARNING_MB = 800;
 
 const DOW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const DEFAULT_TITLE = { 1: 'Monday 5K', 3: 'Wednesday 5K', 6: 'Saturday Cafe Run' };
+const DEFAULT_TITLE = { 1: 'Monday 5K', 3: 'Wednesday 5K', 6: 'Saturday Café Run' };
 const RUN_TYPE      = { 1: 'monday', 3: 'wednesday', 6: 'saturday' };
 
 const IMAGE_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.heic', '.heif', '.tif', '.tiff'];

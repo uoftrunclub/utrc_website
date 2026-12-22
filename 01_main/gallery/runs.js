@@ -21,7 +21,7 @@ window.UTRC_RUNS = {
     {
       id: "2026-09-05-saturday-cafe-run",
       date: "2026-09-05",
-      title: "Saturday Cafe Run",
+      title: "Saturday Café Run",
       type: "saturday",
       where: "UC Steps to Shy Coffee Co.",
       media: [
