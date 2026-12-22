@@ -138,7 +138,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 /* --- 2. Type ------------------------------------------------------------- */
-h1,h2,h3,h4{margin:0;font-weight:400;line-height:.86;letter-spacing:-.01em}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1;letter-spacing:-.01em}
 
 .display{
   font-family:var(--f-display);
