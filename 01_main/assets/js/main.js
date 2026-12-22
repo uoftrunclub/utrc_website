@@ -13,7 +13,7 @@ const SITE = {
   /* ---------------------------------------------------------------------- */
 
   tz: 'America/Toronto',
-  year: '2026 / 27',
+  year: '2026/27',
 
   nav: [
     { href: 'index.html',    label: 'Home'  },
@@ -108,7 +108,7 @@ const SITE = {
         study: '2nd year, Bachelor of Music',
         route: 'The Harbourfront', food: 'Milkshakes at Cafe Landwer' },
       { name: 'John Heraghty', photo: 'john-heraghty.jpg',
-        study: '1st year, PhD Chemistry',
+        study: '1st year PhD, Chemistry',
         route: 'Don Valley Rail Trail', food: 'Dairy Queen' },
       { name: 'Bella Galbraith', photo: 'bella-galbraith.jpg',
         study: '1st year, Social Science',
@@ -539,8 +539,7 @@ function mountGallery(el, opts = {}) {
       <div class="empty">
         <p class="display h-md" style="margin-bottom:.7rem">No runs posted yet</p>
         <p class="muted" style="max-width:52ch;margin:0 auto">
-          Drop photos into that run's folder in the club Google Drive
-          and this page fills itself in within a few hours.
+          Photos from our runs will show up here soon. Check back after the next one!
         </p>
       </div>`;
     return;
@@ -1018,9 +1017,6 @@ async function copyText(text) {
   }
 }
 
-/* The email buttons copy the address rather than firing up a mail client.
-   The mailto: href stays on the element, so middle-click, right-click and
-   a no-JS visitor all still get the normal behaviour. */
 /* The eye button in a password box: press to show what was typed, press again
    to hide it. Used by upload.js and by the pre-launch page in gate.js. */
 function mountPasswordEye(input) {
@@ -1043,6 +1039,9 @@ function mountPasswordEye(input) {
   if (input.form) input.form.addEventListener('submit', () => show(false));
 }
 
+/* The email buttons copy the address rather than firing up a mail client.
+   The mailto: href stays on the element, so middle-click, right-click and
+   a no-JS visitor all still get the normal behaviour. */
 function mountCopyEmail() {
   $$('a.btn[data-mail]').forEach(btn => {
     const original = btn.innerHTML;
