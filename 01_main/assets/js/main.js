@@ -281,7 +281,7 @@ function buildFooter() {
       <div class="foot__top">
         <div class="foot__brand">
           <img src="assets/img/utrc-logo.png" alt="UTRC" width="58" height="58">
-          <p>University of Toronto Run Club. Social, drop&#8209;in, student&#8209;led. Founded January 2018.</p>
+          <p>University of Toronto Run Club. Social, drop&#8209;in, student&#8209;led. Founded 2017.</p>
           <p class="foot__partner">Powered by ${SWOOSH}</p>
           <div class="socials">
             ${social.map(([n, h, i, extra = '']) => `<a href="${h}" aria-label="${n}"${extra}${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${i}</a>`).join('')}
